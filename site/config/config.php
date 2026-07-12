@@ -1,7 +1,8 @@
 <?php
 
 return [
-'debug' => true,
+    // debug true only for project.test server
+'debug' => $_SERVER['SERVER_NAME'] === 'project.test' ? true : false,
 
 'routes' => [
     [
