@@ -26,7 +26,7 @@
     </title>
     <?php else: ?>
     <title>
-        <?= $site->title() . ' . ' . $page->parent()->title() . ' ' . $page->title() ?>
+        <?= $site->title() . ' . ' . ($page->parent() ? $page->parent()->title() . ' ' : '') . $page->title() ?>
     </title>
     <?php endif ?>
 </head>

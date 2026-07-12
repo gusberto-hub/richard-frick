@@ -19,7 +19,7 @@
                     </ul>
                 </li>
 
-                <?php elseif($menu_lv1->Togglepagestatus()->toBool() == true && $menu_lv1 == ('Shop')): ?>
+                <?php elseif($menu_lv1->Togglepagestatus()->toBool() == true && $menu_lv1->id() === 'Shop'): ?>
 
                 <li>
                     <a href="<?= $menu_lv1->url() ?>"

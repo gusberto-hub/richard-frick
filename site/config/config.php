@@ -25,8 +25,8 @@ return [
                 if (endsWith($ignore, '/*')) {
                 $ignore = substr($ignore, 0, -2);
                 foreach ($pages as $page) {
-                    if (startsWith($page, $ignore)) {
-                    array_push($ignoresExpanded, $page);
+                    if (startsWith($page->uri(), $ignore)) {
+                    array_push($ignoresExpanded, $page->uri());
                     }
                 };
                 }

@@ -32,8 +32,8 @@ tabs:
                 type: files
                 size: medium
                 layout: cards
-                multiple: false
-                require: true
+                max: 1
+                required: true
 
           files:
             layout: cards
