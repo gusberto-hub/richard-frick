@@ -2,8 +2,8 @@
 
 ## Requirements
 - Swiper JS
-- Kirby CMS
-- PHP >8.0
+- Kirby CMS 5
+- PHP >=8.2
 
 ## Project Notes
 One more web project based on the design of [KUBA Creative Services](https://kuba.studio).
