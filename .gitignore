@@ -71,4 +71,16 @@ Thumbs.db
 
 __archive
 *.indd
-/content
+
+# Kirby content: track text metadata, ignore media
+# ------------------------------------------------
+
+/content/**/*.jpg
+/content/**/*.jpeg
+/content/**/*.png
+/content/**/*.gif
+/content/**/*.webp
+/content/**/*.svg
+/content/**/*.mp4
+/content/**/*.mov
+/content/**/*.pdf
