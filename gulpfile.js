@@ -176,7 +176,7 @@ function moveJS() {
 function moveAssets() {
   return new Promise(function (resolve, reject) {
     var stream = gulp
-      .src(["main/assets/img/**"], { allowEmpty: true })
+      .src(["main/assets/image/**"], { allowEmpty: true })
       .pipe(gulp.dest(assetsFolder + "img"));
 
     stream.on("finish", function () {
@@ -187,7 +187,9 @@ function moveAssets() {
 
 function moveContent() {
   return new Promise(function (resolve, reject) {
-    var stream = gulp.src("main/*.html").pipe(gulp.dest(distFolder));
+    var stream = gulp
+      .src("main/*.html", { allowEmpty: true })
+      .pipe(gulp.dest(distFolder));
 
     stream.on("finish", function () {
       resolve();
