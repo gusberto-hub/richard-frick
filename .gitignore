@@ -3,6 +3,22 @@
 
 Icon
 .DS_Store
+Thumbs.db
+
+# Dependencies
+# ------------
+
+/node_modules
+/node_modules.nosync
+/vendor
+/kirby
+
+# Build output
+# ------------
+
+/dist
+/main/assets/css/*.min.css
+/main/assets/js/*.min.js
 
 # Temporary files
 # ---------------
@@ -15,12 +31,13 @@ Icon
 
 .lock
 
-# Editors
-# (sensitive workspace files)
-# ---------------------------
+# Editors & local dev
+# -------------------
+
 *.sublime-workspace
 /.vscode
 /.idea
+/.ddev
 
 # -------------SECURITY-------------
 # NEVER publish these files via Git!
@@ -48,7 +65,10 @@ Icon
 # ---------------
 
 /site/config/.license
-node_modules
-node_modules.nosync
+
+# Project-specific
+# ----------------
+
 __archive
 *.indd
+/content

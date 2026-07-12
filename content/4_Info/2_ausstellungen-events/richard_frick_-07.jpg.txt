@@ -1,9 +1,0 @@
-Sort: 7
-
-----
-
-Caption: 
-
-----
-
-Panorama: false
