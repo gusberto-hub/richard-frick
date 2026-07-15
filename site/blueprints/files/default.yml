@@ -26,11 +26,8 @@ columns:
             label: High Resolution
             type: toggle
             default: false
-            # help: Enable for graphics and images with sharp edges that need extra clarity on large screens.
             help: Für Grafiken und Bilder mit scharfen Kanten, die auf grossen Bildschirmen zusätzliche Klarheit benötigen.
           alt:
             label: Alternative Text
             type: text
-          photographer:
-            label: Photogapher
-            type: text
+            help: Alternative Text für Bilder, die nicht angezeigt werden können. Nur für Screenreader relevant.

@@ -38,6 +38,23 @@ tabs:
           files:
             layout: cards
 
+  wartung:
+    label: Wartung
+    fields:
+      janitor_render:
+        type: janitor
+        command: 'janitor:render'
+        label: Seiten rendern (Thumb-Jobs erstellen)
+        icon: image
+        help: Rendert alle Seiten, um fehlende Thumb-Job-Dateien in /media zu erstellen. Schritt 1 — kann einige Minuten dauern.
+
+      janitor_thumbs:
+        type: janitor
+        command: 'janitor:thumbs --site'
+        label: Thumbnails generieren
+        icon: image
+        help: Verarbeitet alle Thumb-Jobs und erzeugt die Bilddateien in /media. Schritt 2 — nach dem Rendern ausführen.
+
   infobox:
     label: Kontakt & Allgemeine Infos
     fields:

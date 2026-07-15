@@ -24,7 +24,9 @@
   "require": {
     "php": ">=8.2.0",
     "getkirby/cms": "^5.5",
-    "bnomei/kirby3-fingerprint": "^5.2"
+    "bnomei/kirby3-fingerprint": "^5.2",
+    "getkirby/cli": "^1.10",
+    "bnomei/kirby-janitor": "^5.5"
   },
   "scripts": {
     "start": [
