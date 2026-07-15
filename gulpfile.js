@@ -12,6 +12,9 @@ var uglify = require("gulp-uglify");
 var cleanCSS = require("gulp-clean-css");
 var purgecss = require("gulp-purgecss");
 var connect = require("gulp-connect-php");
+const { execSync } = require("child_process");
+const { existsSync, mkdirSync, rmSync, writeFileSync } = require("fs");
+const path = require("path");
 const projectPath = "frick_web.test"; // 👈 make sure to replace 'projectName' with the name of your project folder
 
 // js file paths
@@ -84,6 +87,9 @@ gulp.task("scripts", function () {
       })
     );
 });
+
+gulp.task("build", gulp.series(["vendor", "sass", "scripts"]));
+
 // This task is used to reload the project when changes are made to a html/scss/js file.
 gulp.task(
   "browserSync",
@@ -101,7 +107,7 @@ gulp.task(
 
 gulp.task(
   "watch",
-  gulp.series(["browserSync", "vendor", "sass", "scripts"], function () {
+  gulp.series(["browserSync", "build"], function () {
     gulp.watch("**/*.php").on("change", function () {
       browserSync.reload();
     });
@@ -113,45 +119,94 @@ gulp.task(
   })
 );
 
-/* Gulp dist task */
-// create a distribution folder for production
-var distFolder = "dist/";
-var assetsFolder = "dist/assets/";
+/* Gulp dist task — FTP-ready Kirby bundle (no content/) */
+var distFolder = "dist";
 
-gulp.task("dist", async function () {
-  await copyVendor();
-  // remove unused classes from the style.css file with PurgeCSS and copy it to the dist folder
-  await purgeCSS();
-  // minify the scripts.js file and copy it to the dist folder
-  await minifyJs();
-  // copy any additional js files to the dist folder
-  await moveJS();
-  // copy all the assets inside main/assets/img folder to the dist folder
-  await moveAssets();
-  // copy all html files inside main folder to the dist folder
-  await moveContent();
-  console.log("Distribution task completed!");
-});
+gulp.task(
+  "dist",
+  gulp.series("build", function (done) {
+    cleanDist();
 
-function copyVendor() {
-  return new Promise(function (resolve, reject) {
-    var stream = gulp
-      .src([
-        swiperPath + "/swiper-bundle.min.js",
-        swiperPath + "/swiper-bundle.min.css",
-      ])
-      .pipe(gulp.dest(vendorPath))
-      .pipe(gulp.dest(assetsFolder + "vendor"));
+    Promise.all([
+      copyAppFiles(),
+      copySiteFiles(),
+      copySitePlaceholders(),
+      copyProductionAssets(),
+    ])
+      .then(function () {
+        ensureMediaPlaceholder();
+        runComposerInstall();
+        console.log("Deploy bundle ready in dist/");
+        done();
+      })
+      .catch(done);
+  })
+);
 
-    stream.on("finish", function () {
-      resolve();
-    });
+function cleanDist() {
+  if (existsSync(distFolder)) {
+    rmSync(distFolder, { recursive: true, force: true });
+  }
+  mkdirSync(distFolder, { recursive: true });
+}
+
+function copyAppFiles() {
+  return new Promise(function (resolve) {
+    gulp
+      .src(
+        [
+          "index.php",
+          ".htaccess",
+          "robots.txt",
+          "composer.json",
+          "composer.lock",
+          "favicon/**",
+        ],
+        { base: ".", allowEmpty: true }
+      )
+      .pipe(gulp.dest(distFolder))
+      .on("finish", resolve);
   });
 }
 
-function purgeCSS() {
-  return new Promise(function (resolve, reject) {
-    var stream = gulp
+function copySiteFiles() {
+  return new Promise(function (resolve) {
+    gulp
+      .src(
+        [
+          "site/**/*",
+          "!site/cache/**",
+          "!site/sessions/**",
+          "!site/accounts/**",
+          "!site/plugins/**",
+          "!site/config/.license",
+        ],
+        { base: ".", allowEmpty: true }
+      )
+      .pipe(gulp.dest(distFolder))
+      .on("finish", resolve);
+  });
+}
+
+function copySitePlaceholders() {
+  return new Promise(function (resolve) {
+    gulp
+      .src(["site/cache/index.html", "site/accounts/index.html"], {
+        base: ".",
+        allowEmpty: true,
+      })
+      .pipe(gulp.dest(distFolder))
+      .on("finish", resolve);
+  });
+}
+
+function copyProductionAssets() {
+  return Promise.all([copyDistCss(), copyDistJs(), copyDistVendor(), copyDistImages()]);
+}
+
+function copyDistCss() {
+  return new Promise(function (resolve) {
+    gulp
       .src(cssFolder + "/style.css")
       .pipe(
         purgecss({
@@ -165,66 +220,51 @@ function purgeCSS() {
             content.match(/[\w-/:%@]+(?<!:)/g) || [],
         })
       )
-      .pipe(gulp.dest(distFolder + "/assets/css"));
-
-    stream.on("finish", function () {
-      resolve();
-    });
+      .pipe(gulp.dest(distFolder + "/main/assets/css"))
+      .on("finish", resolve);
   });
 }
 
-function minifyJs() {
-  return new Promise(function (resolve, reject) {
-    var stream = gulp
+function copyDistJs() {
+  return new Promise(function (resolve) {
+    gulp
       .src(scriptsJsPath + "/scripts.js")
       .pipe(uglify())
-      .pipe(gulp.dest(distFolder + "/assets/js"));
-
-    stream.on("finish", function () {
-      resolve();
-    });
+      .pipe(gulp.dest(distFolder + "/main/assets/js"))
+      .on("finish", resolve);
   });
 }
 
-function moveJS() {
-  return new Promise(function (resolve, reject) {
-    var stream = gulp
-      .src(
-        [
-          scriptsJsPath + "/*.js",
-          "!" + scriptsJsPath + "/scripts.js",
-          "!" + scriptsJsPath + "/scripts.min.js",
-        ],
-        { allowEmpty: true }
-      )
-      .pipe(gulp.dest(assetsFolder + "js"));
-
-    stream.on("finish", function () {
-      resolve();
-    });
+function copyDistVendor() {
+  return new Promise(function (resolve) {
+    gulp
+      .src(vendorPath + "/**", { allowEmpty: true })
+      .pipe(gulp.dest(distFolder + "/main/assets/vendor"))
+      .on("finish", resolve);
   });
 }
 
-function moveAssets() {
-  return new Promise(function (resolve, reject) {
-    var stream = gulp
-      .src(["main/assets/image/**"], { allowEmpty: true })
-      .pipe(gulp.dest(assetsFolder + "img"));
-
-    stream.on("finish", function () {
-      resolve();
-    });
+function copyDistImages() {
+  return new Promise(function (resolve) {
+    gulp
+      .src("main/assets/image/**", { allowEmpty: true })
+      .pipe(gulp.dest(distFolder + "/main/assets/image"))
+      .on("finish", resolve);
   });
 }
 
-function moveContent() {
-  return new Promise(function (resolve, reject) {
-    var stream = gulp
-      .src("main/*.html", { allowEmpty: true })
-      .pipe(gulp.dest(distFolder));
+function ensureMediaPlaceholder() {
+  var mediaDir = path.join(distFolder, "media");
+  mkdirSync(mediaDir, { recursive: true });
+  writeFileSync(
+    path.join(mediaDir, "index.html"),
+    "<!DOCTYPE html><html><body></body></html>\n"
+  );
+}
 
-    stream.on("finish", function () {
-      resolve();
-    });
+function runComposerInstall() {
+  execSync("composer install --no-dev --optimize-autoloader --no-interaction", {
+    cwd: path.resolve(distFolder),
+    stdio: "inherit",
   });
 }

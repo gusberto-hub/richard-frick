@@ -16,6 +16,7 @@ cd richard-frick
 
 composer install
 npm install
+npm run build
 ```
 
 Sync content images from the server or backup (see [Content](#content) below).
@@ -26,6 +27,7 @@ Sync content images from the server or backup (see [Content](#content) below).
 
 ```bash
 ddev start
+ddev npx gulp watch
 ```
 
 **PHP built-in server:**
@@ -79,27 +81,56 @@ Installed via npm (not in git):
 
 Build output (not in git):
 
-- `dist/` — production build (`npx gulp dist`)
+- `dist/` — FTP-ready deploy bundle (`npm run dist`)
 - `main/assets/**/*.min.css`, `main/assets/**/*.min.js`
 
 ## Build
 
 ```bash
-npx gulp vendor     # copy Swiper from node_modules
-npx gulp sass       # compile SCSS
-npx gulp scripts    # bundle JS
-npx gulp watch      # dev watch + live reload
-npx gulp dist       # production build to dist/
+npm run build        # compile assets into main/assets/
+npx gulp vendor      # copy Swiper from node_modules
+npx gulp sass        # compile SCSS
+npx gulp scripts     # bundle JS
+npx gulp watch       # dev watch + live reload
+npm run dist         # production deploy bundle in dist/
 ```
 
 ## Deployment
 
-After pulling on the server:
+### FTP (recommended)
+
+Build a self-contained bundle locally, then upload everything inside `dist/`:
+
+```bash
+composer install     # ensure PHP deps are available locally
+npm install
+npm run dist
+```
+
+Upload the contents of `dist/` to the server document root via FTP. The bundle includes:
+
+- Kirby core and PHP dependencies (`kirby/`, `vendor/`, `site/plugins/`)
+- Site code (`site/templates`, `site/snippets`, `site/config`, …)
+- Production assets (`main/assets/` — purged CSS, minified JS, vendor, images)
+- Root files (`index.php`, `.htaccess`, `robots.txt`, `favicon/`)
+
+It does **not** include:
+
+- `content/` — stays on the server
+- `site/accounts/` — server keeps its own Panel users
+- `site/cache/`, `site/sessions/` — runtime data only
+- SCSS/JS sources or `node_modules/`
+
+After upload, the existing `content/` folder on the server is untouched.
+
+### Server with git + Composer
+
+If deploying via git on the server instead of FTP:
 
 ```bash
 composer install --no-dev
-npm install        # only if rebuilding assets
-npx gulp dist      # optional, for production assets
+npm install
+npm run dist
 ```
 
 Ensure `content/` images are present on the server (they are not deployed via git).
