@@ -1,8 +1,68 @@
 <?php
 
+$slideshow = [
+    'format' => 'webp',
+    'quality' => 82,
+    'widths' => [600, 1000, 1400, 1800],
+    'defaultWidth' => 1000,
+    'maxWidth' => 1600,
+];
+
+$slideshowHq = [
+    'format' => 'webp',
+    'quality' => 90,
+    'widths' => [800, 1400, 2000, 2800],
+    'defaultWidth' => 1400,
+    'maxWidth' => 2800,
+];
+
+$slideshowSrcset = fn (array $config) => array_combine(
+    array_map(fn (int $width) => "{$width}w", $config['widths']),
+    array_map(
+        fn (int $width) => [
+            'width' => $width,
+            'format' => $config['format'],
+            'quality' => $config['quality'],
+        ],
+        $config['widths']
+    )
+);
+
 return [
     // debug true only for project.test server
 'debug' => $_SERVER['SERVER_NAME'] === 'project.test' ? true : false,
+
+'thumbs' => [
+    'presets' => [
+        'slideshow' => [
+            'format' => $slideshow['format'],
+            'quality' => $slideshow['quality'],
+            'width' => $slideshow['defaultWidth'],
+        ],
+        'slideshow-hq' => [
+            'format' => $slideshowHq['format'],
+            'quality' => $slideshowHq['quality'],
+            'width' => $slideshowHq['defaultWidth'],
+        ],
+    ],
+    'srcsets' => [
+        'slideshow' => $slideshowSrcset($slideshow),
+        'slideshow-hq' => $slideshowSrcset($slideshowHq),
+    ],
+],
+
+'slideshow' => [
+    'standard' => [
+        'thumb' => 'slideshow',
+        'srcset' => 'slideshow',
+        'maxWidth' => $slideshow['maxWidth'],
+    ],
+    'highResolution' => [
+        'thumb' => 'slideshow-hq',
+        'srcset' => 'slideshow-hq',
+        'maxWidth' => $slideshowHq['maxWidth'],
+    ],
+],
 
 'routes' => [
     [

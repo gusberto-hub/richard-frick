@@ -1,3 +1,11 @@
+<?php
+/**
+ * @var Kirby\Cms\App $kirby
+ * @var Kirby\Cms\Site $site
+ * @var Kirby\Cms\Page $page
+ */
+?>
+
 <div class="swiper-footer">
     <div></div>
     <div class="swipe-info">
@@ -10,12 +18,27 @@
     <!-- Additional required wrapper -->
     <div class="swiper-wrapper">
         <!-- Slides -->
-        <?php foreach($page->files() as $image): ?>
+        <?php $slideIndex = 0; foreach ($page->files() as $image):
+            $presetKey = $image->high_resolution()->isTrue() ? 'highResolution' : 'standard';
+            $slideshow = option('slideshow.' . $presetKey);
+            $isFirstSlide = $slideIndex === 0;
+            $slideIndex++;
+        ?>
         <div class="swiper-slide"
-            swipeTitle="<?= e($image->caption()->isEmpty(), $image->name(),$image->caption() )  ?>">
+            swipeTitle="<?= e($image->caption()->isEmpty(), $image->name(), $image->caption()) ?>"
+        >
             <div
-                class="swiper-image <?= e($image->panorama()->isTrue(), 'panorama')?> <?= e($image->isPortrait(), 'portrait')?>">
-                <img src=" <?= $image->thumb( ['width'=>1000 ])->url() ?>" alt="<?= $image->caption() ?>" />
+                class="swiper-image <?= e($image->panorama()->isTrue(), 'panorama') ?> <?= e($image->isPortrait(), 'portrait') ?>">
+                <img
+                    src="<?= $image->thumb($slideshow['thumb'])->url() ?>"
+                    srcset="<?= $image->srcset($slideshow['srcset']) ?>"
+                    sizes="(max-width: 48rem) 100vw, (max-width: 70rem) 90vw, min(<?= $slideshow['maxWidth'] ?>px, calc(100vw - 2rem))"
+                    alt="<?= $image->alt()->isEmpty() ? $image->caption() : $image->alt() ?>"
+                    loading="<?= $isFirstSlide ? 'eager' : 'lazy' ?>"
+                />
+                <?php if (!$isFirstSlide): ?>
+                <div class="swiper-lazy-preloader"></div>
+                <?php endif ?>
             </div>
         </div>
         <?php endforeach ?>
