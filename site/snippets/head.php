@@ -12,7 +12,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
     <?= Bnomei\Fingerprint::css('main/assets/css/style.css');?>
     <link rel="preconnect" href="<https://app.snipcart.com>" />
-    <link rel="stylesheet" href="https://unpkg.com/swiper@7/swiper-bundle.min.css" />
+    <?= Bnomei\Fingerprint::css('main/assets/vendor/swiper-bundle.min.css'); ?>
     <link rel="preconnect" href="<https://cdn.snipcart.com>" />
     <link rel="stylesheet" href="https://cdn.snipcart.com/themes/v3.2.1/default/snipcart.css" />
 

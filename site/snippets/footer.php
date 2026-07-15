@@ -123,9 +123,8 @@ document.addEventListener('snipcart.ready', function() {
 });
 </script>
 <?php endif ?>
-<script src="https://unpkg.com/swiper@7/swiper-bundle.min.js"></script>
-<?= Bnomei\Fingerprint::js('main/assets/js/scripts.js
-    ');?>
+<?= Bnomei\Fingerprint::js('main/assets/vendor/swiper-bundle.min.js'); ?>
+<?= Bnomei\Fingerprint::js('main/assets/js/scripts.js'); ?>
 
 </body>
 

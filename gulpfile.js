@@ -23,6 +23,10 @@ var scriptsJsPath = "main/assets/js"; //folder for final scripts.js/scripts.min.
 var cssFolder = "main/assets/css"; // folder for final style.css/style-custom-prop-fallbac.css files
 var scssFilesPath = "main/assets/css/**/*.scss"; // scss files to watch
 
+// vendor file paths
+var vendorPath = "main/assets/vendor";
+var swiperPath = "node_modules/swiper";
+
 function reload(done) {
   browserSync.reload();
   done();
@@ -50,6 +54,15 @@ gulp.task("sass", function () {
         stream: true,
       })
     );
+});
+// Copy third-party assets from node_modules to main/assets/vendor
+gulp.task("vendor", function () {
+  return gulp
+    .src([
+      swiperPath + "/swiper-bundle.min.js",
+      swiperPath + "/swiper-bundle.min.css",
+    ])
+    .pipe(gulp.dest(vendorPath));
 });
 // This task is used to combine all js files in a single scripts.min.js.
 gulp.task("scripts", function () {
@@ -88,13 +101,15 @@ gulp.task(
 
 gulp.task(
   "watch",
-  gulp.series(["browserSync", "sass", "scripts"], function () {
+  gulp.series(["browserSync", "vendor", "sass", "scripts"], function () {
     gulp.watch("**/*.php").on("change", function () {
       browserSync.reload();
     });
     gulp.watch("main/*.html", gulp.series(reload));
     gulp.watch("main/assets/css/**/*.scss", gulp.series(["sass"]));
     gulp.watch(componentsJsPath, gulp.series(["scripts"]));
+    gulp.watch("package.json", gulp.series(["vendor"]));
+    gulp.watch("package-lock.json", gulp.series(["vendor"]));
   })
 );
 
@@ -104,6 +119,7 @@ var distFolder = "dist/";
 var assetsFolder = "dist/assets/";
 
 gulp.task("dist", async function () {
+  await copyVendor();
   // remove unused classes from the style.css file with PurgeCSS and copy it to the dist folder
   await purgeCSS();
   // minify the scripts.js file and copy it to the dist folder
@@ -116,6 +132,22 @@ gulp.task("dist", async function () {
   await moveContent();
   console.log("Distribution task completed!");
 });
+
+function copyVendor() {
+  return new Promise(function (resolve, reject) {
+    var stream = gulp
+      .src([
+        swiperPath + "/swiper-bundle.min.js",
+        swiperPath + "/swiper-bundle.min.css",
+      ])
+      .pipe(gulp.dest(vendorPath))
+      .pipe(gulp.dest(assetsFolder + "vendor"));
+
+    stream.on("finish", function () {
+      resolve();
+    });
+  });
+}
 
 function purgeCSS() {
   return new Promise(function (resolve, reject) {

@@ -396,30 +396,31 @@ if (carousel && carousel.querySelectorAll(".swiper-slide").length > 1) {
   carousel.querySelector(".change-slide-btns").style.visibility = "visible";
   const swiper = new Swiper(carousel, {
     loop: true,
-
+    watchSlidesProgress: true,
+    lazyPreloadPrevNext: 1,
     pagination: {
       el: ".swiper-pagination",
       type: "fraction",
     },
-
     navigation: {
       nextEl: ".swipe-next",
       prevEl: ".swipe-prev",
     },
     keyboard: true,
+    on: {
+      slideChangeTransitionStart(swiperInstance) {
+        const activeSlide = swiperInstance.slides[swiperInstance.activeIndex];
+        const swipeTitle = document.querySelector(".swiper-name");
+        swipeTitle &&
+          (swipeTitle.innerText = activeSlide.getAttribute("swipetitle"));
+      },
+    },
   });
 
   const swiperPagination = document.querySelector(".swiper-pagination-current");
   swiperPagination && (swiperPagination.nextSibling.textContent = " | ");
 
-  let activeSlide = document.querySelector(".swiper-slide-active");
-  let swipeTitle = document.querySelector(".swiper-name");
+  const activeSlide = swiper.slides[swiper.activeIndex];
+  const swipeTitle = document.querySelector(".swiper-name");
   swipeTitle && (swipeTitle.innerText = activeSlide.getAttribute("swipetitle"));
-
-  swiper.on("slideChangeTransitionStart", () => {
-    activeSlide = document.querySelector(".swiper-slide-active");
-    swipeTitle = document.querySelector(".swiper-name");
-    swipeTitle &&
-      (swipeTitle.innerText = activeSlide.getAttribute("swipetitle"));
-  });
 }
