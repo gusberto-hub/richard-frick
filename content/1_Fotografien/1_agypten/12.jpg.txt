@@ -1,4 +1,4 @@
-Caption: 1994, für die Entwicklung unserer Schrift, war Ägypten wichtig.
+Caption: 1994, für die Entwicklung unserer Schrift, war Ägypten wichtig. Wandreliefs ägyptischer Hieroglyphen im Horus-Tempel in Edfu.
 
 ----
 
@@ -11,3 +11,11 @@ Alt:
 ----
 
 Photographer: 
+
+----
+
+Sort: 14
+
+----
+
+Uuid: khjqm5jewqznpeab

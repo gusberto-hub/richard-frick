@@ -1,4 +1,4 @@
-Caption: 1994, Ramesseum, Grabtempel von Ramses II.
+Caption: 1994, Ramesseum, Grabtempel von Ramses II. Das Ramesseum war die Totentempelanlage von Ramses II (19. Dynastie, 1279-1213 v. Chr.).
 
 ----
 
@@ -11,3 +11,11 @@ Alt:
 ----
 
 Photographer: 
+
+----
+
+Sort: 18
+
+----
+
+Uuid: dyppanu4y3uh32nw

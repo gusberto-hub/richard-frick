@@ -6,8 +6,8 @@ Intro-text-heading:
 
 ----
 
-Intro-text-body: 
+Intro-text-body: Hier startet die Diashow von wenigen Fotos, von meinen 60 bereisten Länder.
 
 ----
 
-Uuid: 64sbrcgfvlbkaavf
+Uuid: jgsc7uohfkqc1vlv

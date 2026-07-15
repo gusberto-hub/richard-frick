@@ -1,4 +1,4 @@
-Caption: 1994, Kamelhändler unter sich.
+Caption: 1994, Kamelhändler unter sich. Damit die Kamele nicht weglaufen, werden ihnen an einem Bein Ober- und Unterschenkel zusammengebunden.
 
 ----
 
@@ -11,3 +11,11 @@ Alt:
 ----
 
 Photographer: 
+
+----
+
+Sort: 7
+
+----
+
+Uuid: ddcsw9aqmdtfpth0
